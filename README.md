@@ -10,7 +10,7 @@ The application simulates a basic banking system with different user accounts, i
 
 * Insecure Direct Object Reference (IDOR): The application relies on user-provided input (from_account ID) to perform a transfer without proper authorization checks. This allows a user to manipulate the from_account value and transfer money from an account they do not own.
 
-* Access Control Flaw: The administrator account (elliot) has insufficient access controls, allowing it to view all user account balances on the dashboard.
+* Access Control Flaw: "Top user" accounts (id 1-10 — E Corp / Deus Group characters) have insufficient access controls, allowing them to view all user account balances on the dashboard.
 
 ---
 
@@ -40,8 +40,13 @@ The application simulates a basic banking system with different user accounts, i
 ---
 ## Notice
 
-You can use Elliot's account for checking others only.
-Then, use "user1" account to test attacks.
+Accounts are split by narrative role, not just balance tier:
+
+* **id 1-10** ($1,000,000,000.00 each) — E Corp / Deus Group characters: `price`, `whiterose`, `zhang`, `tyrell`, `terry_colby`, `scott_knowles`, `susan_jacobs`, `ecorp_board1`, `ecorp_board2`, `deus_member1` (password: `evilcorp`). These are the wealthy targets.
+* **id 101-110** ($100.00 each) — fsociety / non-wealthy characters: `elliot`, `darlene`, `angela`, `dom`, `mrrobot`, `leon`, `gideon`, `romero`, `mobley`, `trenton` (password: `fsociety`). These are the low-privilege attacker-side accounts.
+
+You can use `price`'s account (id ≤ 10) for checking others only.
+Then, use `elliot`'s account to test attacks — steal from a rich account via IDOR.
 
 ---
 This application is for Educational Purpose Only. 

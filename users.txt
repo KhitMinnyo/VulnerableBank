@@ -1,23 +1,29 @@
-For top users
-elliot,fsociety,1
-darlene,fsociety,2
-angela,fsociety,3
-tyrell,fsociety,4
-price,fsociety,5
-whiterose,fsociety,6
-dom,fsociety,7
-mrrobot,fsociety,8
-leon,fsociety,9
-gideon,fsociety,10
+# Rich / target accounts (id 1-10, $1,000,000,000.00 each)
+# E Corp & Deus Group aligned — canonically wealthy/powerful in the show.
+# (Previously this tier held Elliot/Darlene/Angela/Dom/Mr. Robot/Leon/Gideon,
+#  which was backwards — none of them are wealthy; they're the ones hacking
+#  E Corp, not billionaires themselves. Fixed to match the actual narrative.)
+price,evilcorp,1
+whiterose,evilcorp,2
+zhang,evilcorp,3
+tyrell,evilcorp,4
+terry_colby,evilcorp,5
+scott_knowles,evilcorp,6
+susan_jacobs,evilcorp,7
+ecorp_board1,evilcorp,8
+ecorp_board2,evilcorp,9
+deus_member1,evilcorp,10
 
-For Normal Users
-user1,test,101
-user2,test,102
-user3,test,103
-user4,test,104
-user5,test,105
-user6,test,106
-user7,test,107
-user8,test,108
-user9,test,109
-user10,test,110
+# Attacker / regular accounts (id 101-110, $100.00 each)
+# fsociety + other non-wealthy named characters — this is who should be
+# doing the exploiting, per the show's actual story.
+elliot,fsociety,101
+darlene,fsociety,102
+angela,fsociety,103
+dom,fsociety,104
+mrrobot,fsociety,105
+leon,fsociety,106
+gideon,fsociety,107
+romero,fsociety,108
+mobley,fsociety,109
+trenton,fsociety,110
