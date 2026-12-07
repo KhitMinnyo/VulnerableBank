@@ -17,7 +17,7 @@
     <div class="bg-gray-800 p-8 rounded-lg shadow-lg max-w-2xl w-full border border-gray-700">
         <div class="flex justify-between items-center mb-6">
             <h1 class="text-3xl font-bold text-gray-100">Dashboard</h1>
-            <a href="{{ url_for('logout') }}" class="text-emerald-400 hover:text-emerald-300">ထွက်ရန်</a>
+            <a href="{{ url_for('logout') }}" class="text-emerald-400 hover:text-emerald-300">Logout</a>
         </div>
         
         <div class="mb-6 bg-gray-700 p-4 rounded-md">
@@ -99,7 +99,7 @@
                 messageBox.innerHTML = result;
 
                 // Refresh the page to see the updated balance if the transfer was successful
-                if (result.includes("လွှဲပြောင်းမှုအောင်မြင်ပါသည်။")) {
+                if (result.includes("Transfers success")) {
                     setTimeout(() => window.location.reload(), 1500);
                 } else {
                     messageBox.classList.add('bg-red-900', 'text-red-300');

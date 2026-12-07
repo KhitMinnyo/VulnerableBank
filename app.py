@@ -2,6 +2,8 @@ from flask import Flask, render_template, request, redirect, url_for, session
 import sqlite3
 from functools import wraps
 import os
+import sys
+import subprocess
 
 app = Flask(__name__)
 # Key for Flask session 
@@ -35,7 +37,10 @@ def login():
         
         # finding users
         conn = get_db_connection()
-        user = conn.execute("SELECT * FROM users WHERE username = ? AND password = ?", (username, password)).fetchone()
+        # VULN: SQL Injection (lab) - user input is concatenated into the query.
+        # Fixed version: conn.execute("SELECT * FROM users WHERE username = ? AND password = ?", (username, password))
+        query = f"SELECT * FROM users WHERE username = '{username}' AND password = '{password}'"
+        user = conn.execute(query).fetchone()
         conn.close()
         
         if user:
@@ -67,7 +72,7 @@ def dashboard():
     if user:
         return render_template('dashboard.html', user=user, all_users=all_users)
     else:
-        return "အသုံးပြုသူ မတွေ့ရှိပါ။"
+        return "User not found."
 
 # Vulnerable transfer
 @app.route('/transfer', methods=['POST'])
@@ -137,6 +142,6 @@ if __name__ == '__main__':
     # run init_db.py and check database 
     if not os.path.exists('bank.db'):
         print("Initializing database...")
-        os.system('python init_db.py')
+        subprocess.run([sys.executable, 'init_db.py'], check=False)
     
     app.run(debug=True, port=8080)
