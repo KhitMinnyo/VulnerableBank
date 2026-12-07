@@ -12,6 +12,17 @@ The application simulates a basic banking system with different user accounts, i
 
 * Access Control Flaw: "Top user" accounts (id 1-10 — E Corp / Deus Group characters) have insufficient access controls, allowing them to view all user account balances on the dashboard.
 
+* SQL Injection: The login query concatenates user input. Fixed version: parameterized query.
+* Weak password hashing: Passwords are stored as unsalted MD5. Fixed version: `werkzeug.security` (scrypt/bcrypt).
+* Reflected XSS: The `error` query parameter on the login page is rendered unescaped.
+* Stored XSS: Transfer notes are rendered unescaped on the dashboard.
+* Mass Assignment: `/profile` writes any submitted field that matches a users column, including `balance`.
+* Unrestricted File Upload: `/profile/avatar` accepts any file type and serves it from `static/uploads/`.
+* Missing Authorization: `/admin/users` is reachable without login and exposes password hashes.
+* Open Redirect: `/logout?next=` redirects to any URL.
+
+Each lab vulnerability is marked with a `# VULN:` comment in `app.py`, with the fixed version noted next to it.
+
 ---
 
 ## Getting Started
