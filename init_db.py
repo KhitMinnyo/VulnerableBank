@@ -1,6 +1,7 @@
 import sqlite3
 import csv
 import os
+import hashlib
 
 # Define the database file path
 db_file = 'bank.db'
@@ -15,16 +16,33 @@ if os.path.exists(db_file):
 conn = sqlite3.connect(db_file)
 c = conn.cursor()
 
-# Create the 'users' table with a primary key, username, password, and balance.
+# Create the 'users' table with a primary key, username, password, balance and avatar.
 # The 'balance' column is set to REAL to store floating-point numbers.
 c.execute('''
     CREATE TABLE users (
         id INTEGER PRIMARY KEY,
         username TEXT NOT NULL,
         password TEXT NOT NULL,
-        balance REAL NOT NULL
+        balance REAL NOT NULL,
+        avatar TEXT
     )
 ''')
+
+# Create the 'transactions' table used by the transfer history.
+c.execute('''
+    CREATE TABLE transactions (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        from_id INTEGER NOT NULL,
+        to_id INTEGER NOT NULL,
+        amount REAL NOT NULL,
+        note TEXT
+    )
+''')
+
+# VULN: Weak password storage (lab) - passwords are stored as unsalted MD5 hashes.
+# Fixed version: werkzeug.security.generate_password_hash(password)
+def md5_hash(value):
+    return hashlib.md5(value.encode('utf-8')).hexdigest()
 
 # Read user data from 'users.txt' and insert it into the database.
 try:
@@ -51,7 +69,7 @@ try:
 
                     # Insert the user's information into the 'users' table.
                     c.execute("INSERT INTO users (id, username, password, balance) VALUES (?, ?, ?, ?)",
-                              (account_id, username, password, balance))
+                              (account_id, username, md5_hash(password), balance))
                 except (ValueError, IndexError):
                     print(f"Skipping malformed row on line {i+1}: {row}. Please ensure each line has a username, password, and account ID, separated by commas.")
                     continue

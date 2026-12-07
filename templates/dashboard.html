@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="my">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -13,24 +13,30 @@
         }
     </style>
 </head>
-<body class="bg-gray-900 text-white flex items-center justify-center min-h-screen">
+<body class="bg-gray-900 text-white flex items-center justify-center min-h-screen py-8">
     <div class="bg-gray-800 p-8 rounded-lg shadow-lg max-w-2xl w-full border border-gray-700">
         <div class="flex justify-between items-center mb-6">
             <h1 class="text-3xl font-bold text-gray-100">Dashboard</h1>
             <a href="{{ url_for('logout') }}" class="text-emerald-400 hover:text-emerald-300">Logout</a>
         </div>
-        
-        <div class="mb-6 bg-gray-700 p-4 rounded-md">
-            <h2 class="text-xl font-semibold text-gray-100">{{ user['username'] }}</h2>
-            <p class="text-gray-400">Account number: <span class="text-lg font-mono">{{ user['id'] }}</span></p>
-            <p class="mt-2 text-2xl font-bold text-emerald-400">Balance: ${{ "{:,.2f}".format(user['balance']) }}</p>
+
+        <div class="mb-6 bg-gray-700 p-4 rounded-md flex gap-4 items-center">
+            {% if user['avatar'] %}
+            <!-- VULN: Unrestricted file upload - avatar is served directly from static/uploads -->
+            <img src="{{ url_for('static', filename='uploads/' ~ user['avatar']) }}" alt="avatar" class="w-16 h-16 rounded-full object-cover">
+            {% endif %}
+            <div>
+                <h2 class="text-xl font-semibold text-gray-100">{{ user['username'] }}</h2>
+                <p class="text-gray-400">Account number: <span class="text-lg font-mono">{{ user['id'] }}</span></p>
+                <p class="mt-2 text-2xl font-bold text-emerald-400">Balance: ${{ "{:,.2f}".format(user['balance']) }}</p>
+            </div>
         </div>
-        
+
         <div id="message-box" class="hidden mb-4 p-3 rounded-md text-sm"></div>
 
         <h3 class="text-2xl font-bold mb-4 text-gray-100">Transfer</h3>
         <p class="text-sm text-gray-400 mb-4">Transfer here.......</p>
-        
+
         <form id="transfer-form" class="space-y-4">
             <div>
                 <label for="from_account" class="block text-sm font-medium text-gray-300">From Account</label>
@@ -45,9 +51,52 @@
                 <label for="amount" class="block text-sm font-medium text-gray-300">Amount</label>
                 <input type="number" step="0.01" id="amount" name="amount" class="mt-1 block w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-emerald-500 focus:border-emerald-500 text-gray-100" required>
             </div>
+            <div>
+                <label for="note" class="block text-sm font-medium text-gray-300">Note</label>
+                <input type="text" id="note" name="note" maxlength="200" class="mt-1 block w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-emerald-500 focus:border-emerald-500 text-gray-100">
+            </div>
             <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2 px-4 rounded-md shadow-md transition duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-emerald-500">
                 Transfer
             </button>
+        </form>
+
+        <!-- Transaction history (shows stored notes) -->
+        <h3 class="text-2xl font-bold mt-8 mb-4 text-gray-100">Recent transactions</h3>
+        <ul class="space-y-2 text-sm">
+            {% for tx in history %}
+            <li class="bg-gray-700 p-3 rounded-md">
+                #{{ tx['id'] }} — from {{ tx['from_id'] }} to {{ tx['to_id'] }} — ${{ "{:,.2f}".format(tx['amount']) }}
+                {% if tx['note'] %}
+                <!-- VULN: Stored XSS (lab) - note is rendered unescaped. Fixed: remove |safe -->
+                <div class="text-gray-300 mt-1">Note: {{ tx['note']|safe }}</div>
+                {% endif %}
+            </li>
+            {% else %}
+            <li class="text-gray-400">No transactions yet.</li>
+            {% endfor %}
+        </ul>
+
+        <!-- Profile update (mass assignment lab) -->
+        <h3 class="text-2xl font-bold mt-8 mb-4 text-gray-100">Profile</h3>
+        <form action="{{ url_for('update_profile') }}" method="post" class="space-y-4">
+            <div>
+                <label for="username" class="block text-sm font-medium text-gray-300">Username</label>
+                <input type="text" id="username" name="username" value="{{ user['username'] }}" class="mt-1 block w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-md text-gray-100">
+            </div>
+            <div>
+                <label for="password" class="block text-sm font-medium text-gray-300">New password</label>
+                <input type="password" id="password" name="password" class="mt-1 block w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-md text-gray-100">
+            </div>
+            <button type="submit" class="w-full bg-gray-600 hover:bg-gray-500 text-white font-bold py-2 px-4 rounded-md">Update profile</button>
+        </form>
+
+        <!-- Avatar upload (unrestricted file upload lab) -->
+        <form action="{{ url_for('upload_avatar') }}" method="post" enctype="multipart/form-data" class="space-y-4 mt-4">
+            <div>
+                <label for="avatar" class="block text-sm font-medium text-gray-300">Avatar</label>
+                <input type="file" id="avatar" name="avatar" class="mt-1 block w-full text-gray-300">
+            </div>
+            <button type="submit" class="w-full bg-gray-600 hover:bg-gray-500 text-white font-bold py-2 px-4 rounded-md">Upload avatar</button>
         </form>
 
         <!-- !!! SECURITY VULNERABILITY: Access Control -->
@@ -76,24 +125,22 @@
         <script>
             document.getElementById('transfer-form').addEventListener('submit', async function(event) {
                 event.preventDefault();
-                
+
                 const form = event.target;
-                const fromAccount = form.from_account.value;
-                const toAccount = form.to_account.value;
-                const amount = form.amount.value;
 
                 const response = await fetch('/transfer', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
                     body: new URLSearchParams({
-                        from_account: fromAccount,
-                        to_account: toAccount,
-                        amount: amount
+                        from_account: form.from_account.value,
+                        to_account: form.to_account.value,
+                        amount: form.amount.value,
+                        note: form.note.value
                     })
                 });
-                
+
                 const result = await response.text();
-                
+
                 const messageBox = document.getElementById('message-box');
                 messageBox.classList.remove('hidden');
                 messageBox.innerHTML = result;
